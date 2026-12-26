@@ -39,6 +39,21 @@ namespace wombat
         Bus = 3 // Feetech STS serial bus servo (e.g. STS3215)
     };
 
+    // A port in one of these modes needs the 6 V servo rail, which all ports share.
+    constexpr bool servoModeNeedsRail(const ServoMode mode)
+    {
+        return mode == ServoMode::Enabled || mode == ServoMode::Bus;
+    }
+
+    // The mode to report for a port. An inactive port is FullyDisabled only while the
+    // rail is off (no port is active, see update_servo_cmd() in the firmware);
+    // otherwise it is Disabled: no PWM, but the servo still has power.
+    constexpr ServoMode reportedServoMode(const ServoMode commanded, const bool railOn)
+    {
+        if (servoModeNeedsRail(commanded)) return commanded;
+        return railOn ? ServoMode::Disabled : ServoMode::FullyDisabled;
+    }
+
     // Bus servo geometry: one revolution is 4096 steps; position_cmd degrees
     // 0..360 map onto the servo's single-turn range 0..4095.
     constexpr float BUS_SERVO_STEPS_PER_DEGREE = 4096.0f / 360.0f;

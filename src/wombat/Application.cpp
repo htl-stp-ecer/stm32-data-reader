@@ -581,13 +581,23 @@ namespace wombat
             }
         }
 
-        // Publish servo states
+        // Publish servo states. The 6 V rail is shared, so whether an inactive port has
+        // power depends on all ports.
+        bool servoRailOn = false;
+        for (PortId port = 0; port < MAX_SERVO_PORTS; ++port)
+        {
+            const auto state = deviceController_->getServoState(port);
+            servoRailOn |= state.isSuccess() && servoModeNeedsRail(state.value().mode);
+        }
+
         for (PortId port = 0; port < MAX_SERVO_PORTS; ++port)
         {
             auto servoStateResult = deviceController_->getServoState(port);
             if (servoStateResult.isSuccess())
             {
-                auto publishResult = dataPublisher_->publishServoState(port, servoStateResult.value());
+                ServoState reported = servoStateResult.value();
+                reported.mode = reportedServoMode(reported.mode, servoRailOn);
+                auto publishResult = dataPublisher_->publishServoState(port, reported);
                 if (publishResult.isFailure())
                 {
                     logger_->warn(

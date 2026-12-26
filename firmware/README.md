@@ -348,13 +348,16 @@ All gains can be overridden at runtime from the Pi via `MotorPidSettings` in the
 
 4 standard hobby servos at 50 Hz PWM. Each servo has a 2-bit mode in `servoMode`:
 
-| Mode           | Value | Behavior                                                     |
-|----------------|-------|--------------------------------------------------------------|
-| FULLY_DISABLED | 0     | PWM off, 6V supply disabled if all servos are fully disabled |
-| DISABLED       | 1     | PWM off for this servo, but 6V supply stays on               |
-| ENABLED        | 2     | PWM active at the position in `servoPos[n]`                  |
+| Mode           | Value | Behavior                                    |
+|----------------|-------|---------------------------------------------|
+| FULLY_DISABLED | 0     | PWM off                                     |
+| DISABLED       | 1     | PWM off (same as FULLY_DISABLED)            |
+| ENABLED        | 2     | PWM active at the position in `servoPos[n]` |
+| BUS            | 3     | Pin drives a serial bus servo               |
 
-The 6V servo power supply (PE10) is enabled when any servo is not FULLY_DISABLED.
+All ports share the 6V servo power supply (PE10). It is on while at least one port is ENABLED or BUS, and off otherwise.
+The reader reports an inactive port as fully disabled while the supply is off, and as disabled while another port keeps
+it on.
 
 Servo positions update at 10 Hz to avoid jitter from SPI timing variations.
 

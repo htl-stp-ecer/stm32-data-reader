@@ -136,3 +136,23 @@ TEST(SensorDataTest, DefaultValues)
     EXPECT_EQ(d.digitalBits, 0u);
     EXPECT_EQ(d.lastUpdate, 0u);
 }
+
+TEST(ReportedServoModeTest, InactivePortIsFullyDisabledOnlyWithoutRail)
+{
+    for (const auto commanded : {ServoMode::FullyDisabled, ServoMode::Disabled})
+    {
+        EXPECT_EQ(reportedServoMode(commanded, false), ServoMode::FullyDisabled);
+        EXPECT_EQ(reportedServoMode(commanded, true), ServoMode::Disabled);
+    }
+}
+
+TEST(ReportedServoModeTest, ActivePortKeepsItsModeAndNeedsRail)
+{
+    for (const auto commanded : {ServoMode::Enabled, ServoMode::Bus})
+    {
+        EXPECT_TRUE(servoModeNeedsRail(commanded));
+        EXPECT_EQ(reportedServoMode(commanded, true), commanded);
+    }
+    EXPECT_FALSE(servoModeNeedsRail(ServoMode::Disabled));
+    EXPECT_FALSE(servoModeNeedsRail(ServoMode::FullyDisabled));
+}
